@@ -1,10 +1,10 @@
 package com.example.weatherapp.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.weatherapp.BuildConfig
-import com.example.weatherapp.data.model.WeatherResponse
-import com.example.weatherapp.data.remote.RetrofitInstance
+import com.example.weatherapp.data.model.WeatherEntity
+import com.example.weatherapp.data.repository.WeatherRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,11 +12,13 @@ import kotlinx.coroutines.launch
 
 data class WeatherUiState(
     val isLoading: Boolean = false,
-    val weather: WeatherResponse? = null,
+    val weather: WeatherEntity? = null,
     val error: String? = null
 )
 
-class WeatherViewModel : ViewModel() {
+class WeatherViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository = WeatherRepository(application)
 
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
@@ -30,13 +32,10 @@ class WeatherViewModel : ViewModel() {
             _uiState.value = WeatherUiState(isLoading = true)
 
             try {
-                val response = RetrofitInstance.api.getWeather(
-                    city,
-                    BuildConfig.OPEN_WEATHER_API_KEY
-                )
+                val result = repository.getWeather(city)
 
                 _uiState.value = WeatherUiState(
-                    weather = response
+                    weather = result
                 )
 
             } catch (e: Exception) {
@@ -47,5 +46,4 @@ class WeatherViewModel : ViewModel() {
             }
         }
     }
-
 }

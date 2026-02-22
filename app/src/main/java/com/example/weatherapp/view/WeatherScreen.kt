@@ -63,8 +63,10 @@ fun WeatherScreen(
             }
 
             uiState.weather != null -> {
+                val weather = uiState.weather!!
+
                 Text(
-                    "${uiState.weather!!.name}",
+                    text = weather.city.uppercase(),
                     style = MaterialTheme.typography.headlineLarge
                 )
                 Row(
@@ -75,14 +77,13 @@ fun WeatherScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "${uiState.weather!!.main.temp} °C",
+                        text = "${weather.temperature.toInt()} °C",
                         style = MaterialTheme.typography.displayMedium
                         )
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    val iconCode = uiState.weather!!.weather[0].icon
-                    val iconUrl = "https://openweathermap.org/img/wn/${iconCode}@4x.png"
+                    val iconUrl = "https://openweathermap.org/img/wn/${weather.icon}@4x.png"
 
                     AsyncImage(
                         model = iconUrl,
